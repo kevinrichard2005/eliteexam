@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Exam Results - ExamElite{% endblock %}
+{% block content %}
+<div class="py-5">
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-12">
+            <h1 class="fw-bold"><i class="fas fa-poll me-3 text-success"></i>Exam Results</h1>
+            <p class="text-muted">Track your performance over time.</p>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="border-0">Exam Title</th>
+                        <th class="border-0">Course</th>
+                        {% if current_user.role != 'student' %}
+                        <th class="border-0">Student</th>
+                        {% endif %}
+                        <th class="border-0">Score</th>
+                        <th class="border-0">Percentage</th>
+                        <th class="border-0">Date Taken</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    {% set percentage = ((result.score / result.total_marks) * 100)|round(2) %}
+                    <tr>
+                        <td class="border-0 fw-600">{{ result.exam.title }}</td>
+                        <td class="border-0 text-muted">{{ result.exam.course.name }}</td>
+                        {% if current_user.role != 'student' %}
+                        <td class="border-0">{{ result.student.username }}</td>
+                        {% endif %}
+                        <td class="border-0">{{ result.score }}/{{ result.total_marks }}</td>
+                        <td class="border-0">
+                            <span class="badge rounded-pill px-3 py-2 {{ 'bg-success' if percentage >= 70 else 'bg-warning text-dark' if percentage >= 50 else 'bg-danger' }}">
+                                {{ percentage }}%
+                            </span>
+                        </td>
+                        <td class="border-0 text-muted">{{ result.date_taken.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No results available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

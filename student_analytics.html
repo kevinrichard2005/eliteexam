@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}My Performance - ExamElite{% endblock %}
+{% block content %}
+<div class="py-5">
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h1 class="fw-bold"><i class="fas fa-chart-line me-3 text-primary"></i>My Performance</h1>
+            <p class="text-muted">Visualizing your scores and progress.</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+       <div class="col-md-4">
+           <div class="glass-card text-center py-4 bg-primary text-white">
+                <h2 class="fw-800 mb-0">{{ labels|length }}</h2>
+                <small class="opacity-75">Exams Taken</small>
+           </div>
+       </div>
+    </div>
+
+    <div class="glass-card">
+        <h3 class="fw-bold mb-4 font-inter">Score Progression</h3>
+        <div style="height: 400px;">
+            <canvas id="studentChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="student-labels" type="application/json">
+    {{ labels|tojson|safe }}
+</script>
+<script id="student-data" type="application/json">
+    {{ data|tojson|safe }}
+</script>
+<script>
+    const chartLabels = JSON.parse(document.getElementById('student-labels').textContent);
+    const chartDataPoints = JSON.parse(document.getElementById('student-data').textContent);
+    const ctx = document.getElementById('studentChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Exam Scores',
+                data: chartDataPoints,
+                borderColor: '#4287f5',
+                backgroundColor: 'rgba(66, 135, 245, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#4287f5',
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endblock %}

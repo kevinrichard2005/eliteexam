@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% block title %}Create Account - ExamElite{% endblock %}
+{% block styles %}
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%) !important;
+        color: #0f172a !important;
+        min-height: 100vh;
+    }
+    
+    /* Navbar Overrides to match the sleek light pill design */
+    .navbar {
+        background: transparent !important;
+        border-bottom: none !important;
+        padding-top: 2rem;
+    }
+    .navbar > .container {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 50px;
+        padding: 0.5rem 1.5rem;
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+    }
+    .navbar-brand {
+        color: #0f172a !important;
+        font-weight: 700;
+        font-family: inherit;
+    }
+    .navbar-brand i { 
+        color: #8b5cf6 !important; 
+    }
+    .glass-nav-link {
+        color: #475569 !important;
+        font-size: 0.9rem;
+        background: rgba(0,0,0,0.02) !important;
+        border-radius: 50px !important;
+        padding: 0.5rem 1.25rem !important;
+        margin-right: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .glass-nav-link:hover {
+        background: rgba(0,0,0,0.05) !important;
+        color: #0f172a !important;
+    }
+    .btn-premium {
+        background: linear-gradient(135deg, #8b5cf6, #6366f1) !important;
+        border-radius: 50px !important;
+        padding: 0.5rem 1.5rem !important;
+        border: none !important;
+        font-weight: 600;
+        color: #fff !important;
+    }
+
+    /* Auth Card Styles */
+    .auth-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 20px;
+        padding: 3rem;
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    .auth-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-logo i { color: #8b5cf6; }
+    .auth-logo span { color: #0f172a; }
+    .auth-logo span.highlight { color: #8b5cf6; }
+
+    .auth-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #0f172a;
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #64748b;
+        text-align: center;
+        font-size: 0.95rem;
+        margin-bottom: 2.5rem;
+        line-height: 1.5;
+    }
+
+    .auth-form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .auth-label {
+        display: block;
+        color: #475569;
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .auth-input {
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.875rem 1rem;
+        color: #0f172a;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .auth-input:focus {
+        outline: none;
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        background: #ffffff;
+    }
+
+    .auth-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 1rem;
+        top: 2.3rem;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+    
+    .password-toggle:hover {
+        color: #475569;
+    }
+
+    .auth-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: 1rem;
+        margin-top: 1rem;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .auth-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -10px rgba(139, 92, 246, 0.4);
+        color: white;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 2rem;
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .auth-link {
+        color: #8b5cf6;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+    .auth-link:hover {
+        color: #7c3aed;
+    }
+
+    /* Role selection matching the light theme - small horizontal pills */
+    .role-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .role-group > label {
+        flex: 1;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .role-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 50px;
+        padding: 0.5rem 0.5rem;
+        text-align: center;
+        transition: all 0.2s;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        height: 100%;
+    }
+
+    .role-card i {
+        font-size: 0.85rem;
+    }
+
+    .role-card small {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 1px;
+    }
+
+    .role-radio:checked + .role-card {
+        background: rgba(139, 92, 246, 0.1);
+        border-color: #8b5cf6;
+        color: #8b5cf6;
+    }
+</style>
+<script>
+    function togglePassword(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-4" style="min-height: calc(100vh - 120px);">
+    <div class="col-12 fade-in">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <i class="fas fa-brain"></i>
+                <span>Exam<span class="highlight">Elite</span></span>
+            </div>
+            
+            <h2 class="auth-title">Join ExamElite</h2>
+            <p class="auth-subtitle">Create an account to start taking and managing exams effortlessly.</p>
+
+            <form method="POST">
+                <div class="auth-form-group d-flex gap-3 mb-3">
+                    <label class="auth-label mb-0 align-self-center">I am a:</label>
+                    <div class="role-group m-0 flex-grow-1">
+                        <label>
+                            <input type="radio" name="role" value="student" class="btn-check role-radio" required checked>
+                            <div class="role-card">
+                                <i class="fas fa-user-graduate"></i>
+                                <small>Student</small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="radio" name="role" value="teacher" class="btn-check role-radio">
+                            <div class="role-card">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <small>Teacher</small>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="radio" name="role" value="admin" class="btn-check role-radio">
+                            <div class="role-card">
+                                <i class="fas fa-user-shield"></i>
+                                <small>Admin</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="auth-form-group">
+                    <label class="auth-label">Full Name</label>
+                    <input type="text" name="username" class="auth-input" placeholder="John Doe" required>
+                </div>
+
+                <div class="auth-form-group">
+                    <label class="auth-label">Email Address</label>
+                    <input type="email" name="email" class="auth-input" placeholder="name@example.com" required>
+                </div>
+
+                <div class="auth-form-group mb-4">
+                    <label class="auth-label">Create Password</label>
+                    <input type="password" name="password" id="regPassword" class="auth-input" placeholder="At least 8 characters" required>
+                    <i class="fas fa-eye password-toggle" id="toggleRegPassword" onclick="togglePassword('regPassword', 'toggleRegPassword')"></i>
+                </div>
+
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-clipboard-list"></i> Create Account
+                </button>
+                
+                <div class="auth-footer">
+                    Already a member? <a href="{{ url_for('auth.login') }}" class="auth-link">Sign in to dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% block title %}Taking: {{ exam.title }}{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+        --answered: #27ae60;
+        --unanswered: #bdc3c7;
+        --current: var(--primary);
+    }
+    
+    .exam-layout {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 2rem;
+        align-items: start;
+        padding-top: 2rem;
+    }
+    
+    @media (max-width: 991px) {
+        .exam-layout {
+            grid-template-columns: 1fr;
+        }
+        .exam-sidebar {
+            order: -1;
+        }
+    }
+    
+    .question-nav-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+    }
+    
+    .nav-dot {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        border: 2px solid transparent;
+        background: rgba(0,0,0,0.05);
+        color: var(--dark);
+        text-decoration: none;
+    }
+    
+    .nav-dot:hover {
+        transform: scale(1.1);
+        border-color: var(--primary);
+    }
+    
+    .nav-dot.answered {
+        background: var(--answered);
+        color: white;
+    }
+    
+    .q-card {
+        scroll-margin-top: 100px;
+        animation: slideIn 0.5s ease;
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .option-label {
+        position: relative;
+        padding: 1.25rem 1.25rem 1.25rem 3.5rem !important;
+        border: 2px solid var(--glass-border) !important;
+        background: white !important;
+        color: var(--dark) !important;
+        text-align: left !important;
+        font-weight: 500 !important;
+        transition: var(--transition) !important;
+        cursor: pointer;
+    }
+    
+    .btn-check:checked + .option-label {
+        border-color: var(--primary) !important;
+        background: rgba(66, 135, 245, 0.05) !important;
+        color: var(--primary) !important;
+        transform: translateX(10px);
+    }
+    
+    .option-letter {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        font-size: 0.8rem;
+        font-weight: 800;
+        transition: var(--transition);
+    }
+    
+    .btn-check:checked + .option-label .option-letter {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+    
+    .exam-sidebar .glass-card {
+        position: sticky;
+        top: 100px;
+    }
+    
+    .timer-circle {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+    }
+    
+    .timer-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-layout py-4">
+    <div class="exam-main">
+        <form action="{{ url_for('taking.submit_exam', exam_id=exam.id) }}" 
+              method="POST" 
+              id="examForm" 
+              onsubmit="return confirmSubmission()"
+              data-duration="{{ exam.duration_minutes | default(60) }}"
+              data-count="{{ exam.questions.count() | default(0) }}">
+            {% for q in exam.questions %}
+            <div class="glass-card mb-5 q-card" id="q-section-{{ loop.index }}">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-primary rounded-pill me-3 px-3 py-2">Question {{ loop.index }}</span>
+                    <span class="text-muted small"><i class="fas fa-marker me-1"></i>{{ q.marks }} Marks</span>
+                </div>
+                <h3 class="fw-bold mb-5">{{ q.text }}</h3>
+                
+                <div class="row g-4">
+                    {% for label, text in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+                    <div class="col-12">
+                        <input type="radio" class="btn-check q-radio" name="question_{{ q.id }}" id="q_{{ q.id }}_{{ label }}" value="{{ label }}" data-index="{{ loop.parent.index }}" required onchange="onAnswerSelected(this)">
+                        <label class="btn option-label rounded-10 w-100" for="q_{{ q.id }}_{{ label }}">
+                            <span class="option-letter">{{ label }}</span>
+                            {{ text }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="text-center py-5">
+                <button type="submit" class="btn btn-premium btn-lg px-5 py-3 rounded-pill shadow-lg">
+                    <i class="fas fa-paper-plane me-2"></i>Finalize & Submit Exam
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <aside class="exam-sidebar">
+        <div class="glass-card p-4">
+            <div class="text-center mb-5">
+                <div class="timer-circle">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" stroke="#eee" stroke-width="2" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path id="timerPath" class="circle" stroke-dasharray="100, 100" stroke-linecap="round" stroke="#4287f5" stroke-width="2" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <div class="timer-text" id="timeDisplay">00:00</div>
+                </div>
+                <small class="text-muted fw-bold">TIME REMAINING</small>
+            </div>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <h6 class="fw-bold mb-0">Progress</h6>
+                    <span class="text-primary fw-bold" id="progressVal">0%</span>
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div id="sidebarProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <h6 class="fw-bold mb-3">Jump to Question</h6>
+            <div class="question-nav-grid mb-4">
+                {% for q in exam.questions %}
+                <a href="#q-section-{{ loop.index }}" class="nav-dot" id="nav-dot-{{ loop.index }}">{{ loop.index }}</a>
+                {% endfor %}
+            </div>
+            
+            <div class="bg-light p-3 rounded-10 border mt-4">
+                <small class="text-muted d-block mb-2">Legend</small>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-1"><span class="nav-dot answered" style="width:12px; height:12px"></span> <small>Answered</small></div>
+                    <div class="d-flex align-items-center gap-1"><span class="nav-dot" style="width:12px; height:12px"></span> <small>Remain</small></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Configuration from Form Data Attributes
+    const form = document.getElementById('examForm');
+    const totalDuration = parseInt(form.dataset.duration) * 60;
+    const totalCount = parseInt(form.dataset.count);
+    
+    let timeRemaining = totalDuration;
+    const timeDisplay = document.getElementById('timeDisplay');
+    const timerPath = document.getElementById('timerPath');
+    const progressVal = document.getElementById('progressVal');
+    const sidebarProgressBar = document.getElementById('sidebarProgressBar');
+
+    function onAnswerSelected(input) {
+        const qIndex = input.getAttribute('data-index');
+        const navDot = document.getElementById('nav-dot-' + qIndex);
+        if (navDot) navDot.classList.add('answered');
+        updateGlobalUI();
+    }
+
+    function updateGlobalUI() {
+        if (!totalCount) return;
+        const answeredCount = form.querySelectorAll('input[type="radio"]:checked').length;
+        const percentage = Math.round((answeredCount / totalCount) * 100);
+        
+        progressVal.textContent = percentage + '%';
+        sidebarProgressBar.style.width = percentage + '%';
+    }
+
+    function confirmSubmission() {
+        const answered = form.querySelectorAll('input[type="radio"]:checked').length;
+        if (answered < totalCount) {
+            return confirm(`You have only answered ${answered} out of ${totalCount} questions. Submit anyway?`);
+        }
+        return confirm('Are you sure you want to finish and submit the exam?');
+    }
+
+    // Warn about leaving page
+    window.onbeforeunload = function() {
+        if (timeRemaining > 0) {
+            return "Are you sure you want to leave? Your exam progress will be lost!";
+        }
+    };
+
+    // Disable warning on submit
+    form.addEventListener('submit', () => {
+        window.onbeforeunload = null;
+    });
+
+    const examTimer = setInterval(() => {
+        timeRemaining--;
+        
+        // Update display
+        const min = Math.floor(timeRemaining / 60);
+        const sec = timeRemaining % 60;
+        timeDisplay.textContent = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        
+        // Update circular svg path
+        const offset = (timeRemaining / totalDuration) * 100;
+        timerPath.style.strokeDasharray = `${offset}, 100`;
+        
+        // Color changes near end
+        if (timeRemaining < 60) {
+            timerPath.style.stroke = "#e74c3c";
+            timeDisplay.style.color = "#e74c3c";
+        }
+
+        if (timeRemaining <= 0) {
+            clearInterval(examTimer);
+            alert("Time is up! Your exam will be submitted automatically.");
+            form.submit();
+        }
+    }, 1000);
+
+    // Initial run
+    updateGlobalUI();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard - ExamElite{% endblock %}
+{% block content %}
+<div class="py-5">
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h1 class="fw-bold"><i class="fas fa-graduation-cap me-3 text-primary"></i>Welcome, {{ current_user.username }}</h1>
+            <p class="text-muted">Start learning and excelling in your courses.</p>
+        </div>
+    </div>
+
+    <div class="responsive-grid">
+        <a href="{{ url_for('course.index') }}" class="text-decoration-none text-dark h-100">
+            <div class="glass-card text-center py-5 h-100 border-top border-4 border-primary">
+                <i class="fas fa-search fa-3x mb-4 text-primary"></i>
+                <h4 class="fw-bold">Explore Courses</h4>
+                <p class="text-muted mb-0">Enroll and learn</p>
+            </div>
+        </a>
+        <a href="{{ url_for('taking.index') }}" class="text-decoration-none text-dark h-100">
+            <div class="glass-card text-center py-5 h-100 border-top border-4 border-secondary">
+                <i class="fas fa-pen-nib fa-3x mb-4 text-secondary"></i>
+                <h4 class="fw-bold">Take Exams</h4>
+                <p class="text-muted mb-0">Test your knowledge</p>
+            </div>
+        </a>
+        <a href="{{ url_for('result.index') }}" class="text-decoration-none text-dark h-100">
+            <div class="glass-card text-center py-5 h-100 border-top border-4 border-success">
+                <i class="fas fa-history fa-3x mb-4 text-success"></i>
+                <h4 class="fw-bold">My Results</h4>
+                <p class="text-muted mb-0">Check your scores</p>
+            </div>
+        </a>
+        <a href="{{ url_for('analytics.index') }}" class="text-decoration-none text-dark h-100">
+            <div class="glass-card text-center py-5 h-100 border-top border-4 border-warning">
+                <i class="fas fa-chart-line fa-3x mb-4 text-warning"></i>
+                <h4 class="fw-bold">Analytics</h4>
+                <p class="text-muted mb-0">Track your progress</p>
+            </div>
+        </a>
+        <a href="{{ url_for('profile.index') }}" class="text-decoration-none text-dark h-100">
+            <div class="glass-card text-center py-5 h-100 border-top border-4 border-info">
+                <i class="fas fa-id-card fa-3x mb-4 text-info"></i>
+                <h4 class="fw-bold">Profile</h4>
+                <p class="text-muted mb-0">Settings & Bio</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

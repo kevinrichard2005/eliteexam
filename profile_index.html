@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - ExamElite{% endblock %}
+{% block content %}
+<div class="py-5">
+    <div class="row g-5">
+        <div class="col-lg-4">
+            <div class="glass-card text-center py-5 shadow-lg border-primary">
+                <div class="mb-4 d-inline-block p-1 border border-primary rounded-circle">
+                    {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" class="rounded-circle shadow" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-primary text-white rounded-circle shadow d-flex align-items-center justify-content-center" style="width: 150px; height: 150px; font-size: 4rem;">
+                        {{ user.username[0]|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h2 class="fw-800 mb-1">{{ user.username }}</h2>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-4 py-2 border mb-4">{{ user.role|capitalize }}</span>
+                <p class="text-muted px-4">{{ user.bio or "This user hasn't added a bio yet." }}</p>
+                
+                <div class="mt-5 border-top pt-4 px-4 d-flex flex-column gap-2">
+                    <a href="{{ url_for('profile.edit') }}" class="btn btn-premium w-100 py-3 rounded-pill">Edit My Profile</a>
+                    <a href="{{ url_for('profile.change_password') }}" class="btn btn-outline-dark w-100 py-3 rounded-pill">Change Password</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="glass-card mb-4 h-100">
+                <h3 class="fw-bold mb-5"><i class="fas fa-info-circle me-3 text-primary"></i>Account Information</h3>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block mb-1">Username</small>
+                        <span class="fw-bold fs-5">{{ user.username }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted d-block mb-1">Email Address</small>
+                        <span class="fw-bold fs-5">{{ user.email }}</span>
+                    </div>
+                </div>
+
+                <div class="bg-light-subtle rounded-4 p-4 border dashed">
+                     <h5 class="fw-bold mb-3">Quick Links</h5>
+                     <div class="d-flex flex-wrap gap-3">
+                         <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-outline-primary rounded-pill">Dashboard</a>
+                         <a href="{{ url_for('course.index') }}" class="btn btn-sm btn-outline-primary rounded-pill">My Courses</a>
+                         <a href="{{ url_for('result.index') }}" class="btn btn-sm btn-outline-primary rounded-pill">My Results</a>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

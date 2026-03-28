@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Manage Exams - ExamElite{% endblock %}
+{% block content %}
+<div class="py-5">
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-8">
+            <h1 class="fw-bold"><i class="fas fa-file-invoice me-3 text-secondary"></i>Manage Exams</h1>
+            <p class="text-muted">Create and manage your exams here.</p>
+        </div>
+        {% if current_user.role in ['admin', 'teacher'] %}
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('exam.create') }}" class="btn btn-premium px-4"><i class="fas fa-plus me-2"></i>Create New Exam</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="border-0">Title</th>
+                        <th class="border-0">Course</th>
+                        <th class="border-0">Duration (mins)</th>
+                        <th class="border-0">Questions</th>
+                        <th class="border-0">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td class="border-0">
+                            <span class="fw-600">{{ exam.title }}</span>
+                        </td>
+                        <td class="border-0 text-muted">{{ exam.course.name }}</td>
+                        <td class="border-0">{{ exam.duration_minutes }}</td>
+                        <td class="border-0"><span class="badge bg-light text-dark rounded-pill px-3">{{ exam.questions.count() }}</span></td>
+                        <td class="border-0">
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('exam.add_questions', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="fas fa-plus me-1"></i>Questions</a>
+                                <form action="{{ url_for('exam.delete_exam', exam_id=exam.id) }}" method="POST" onsubmit="return confirm('Delete this exam?')">
+                                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No exams available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

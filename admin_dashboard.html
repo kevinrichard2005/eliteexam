@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - ExamElite{% endblock %}
+{% block content %}
+<div class="py-5">
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h1 class="fw-bold"><i class="fas fa-user-shield me-2 text-primary"></i>Admin Panel</h1>
+            <p class="text-muted">Manage the entire system from here.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="glass-card py-2 px-3 text-start d-inline-block">
+                <small class="text-muted d-block">System Status</small>
+                <span class="text-success"><i class="fas fa-circle me-1 small"></i>Operational</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-badge glass-card h-100">
+                <div class="stat-icon" style="background: var(--primary-gradient);">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div>
+                    <h3 class="fw-800 mb-0 font-outfit">{{ total_students }}</h3>
+                    <small class="text-muted fw-bold">Students</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-badge glass-card h-100">
+                <div class="stat-icon" style="background: var(--secondary-gradient);">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div>
+                    <h3 class="fw-800 mb-0 font-outfit">{{ total_teachers }}</h3>
+                    <small class="text-muted fw-bold">Teachers</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-badge glass-card h-100">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div>
+                    <h3 class="fw-800 mb-0 font-outfit">{{ total_courses }}</h3>
+                    <small class="text-muted fw-bold">Courses</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-badge glass-card h-100">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div>
+                    <h3 class="fw-800 mb-0 font-outfit">{{ total_exams }}</h3>
+                    <small class="text-muted fw-bold">Exams</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Header -->
+    <div class="row mb-4">
+        <div class="col-12"><h4 class="fw-800 font-outfit"><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h4></div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <a href="{{ url_for('course.index') }}" class="text-decoration-none text-dark">
+                <div class="glass-card text-center py-4 h-100 border-bottom border-4 border-primary">
+                    <h6 class="fw-bold mb-0">Manage Courses</h6>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('exam.index') }}" class="text-decoration-none text-dark">
+                <div class="glass-card text-center py-4 h-100 border-bottom border-4 border-secondary">
+                    <h6 class="fw-bold mb-0">Manage Exams</h6>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('result.index') }}" class="text-decoration-none text-dark">
+                <div class="glass-card text-center py-4 h-100 border-bottom border-4 border-success">
+                    <h6 class="fw-bold mb-0">All Results</h6>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{{ url_for('analytics.index') }}" class="text-decoration-none text-dark">
+                <div class="glass-card text-center py-4 h-100 border-bottom border-4 border-warning">
+                    <h6 class="fw-bold mb-0">System Analytics</h6>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="table-responsive">
+            <h3 class="fw-800 mb-4">Users Overview</h3>
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="border-0">User info</th>
+                        <th class="border-0">Email</th>
+                        <th class="border-0">Exams Taken</th>
+                        <th class="border-0">Average Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td class="border-0">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary-subtle text-primary rounded-circle p-2 me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                    {{ student.username[0]|upper }}
+                                </div>
+                                <span class="fw-600">{{ student.username }}</span>
+                            </div>
+                        </td>
+                        <td class="border-0 text-muted">{{ student.email }}</td>
+                        <td class="border-0"><span class="badge bg-light text-dark rounded-pill px-3">{{ student.exams_taken }}</span></td>
+                        <td class="border-0">
+                           <span class="fw-bold {{ 'text-success' if student.avg_score >= 70 else 'text-warning' if student.avg_score >= 50 else 'text-danger' }}">
+                            {{ student.avg_score }}%
+                           </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No students available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
